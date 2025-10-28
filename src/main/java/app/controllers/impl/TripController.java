@@ -2,20 +2,20 @@ package app.controllers.impl;
 
 import app.config.HibernateConfig;
 import app.controllers.IController;
-import app.daos.impl.TemplateDAO;
-import app.dtos.TemplateDTO;
+import app.daos.impl.TripDAO;
+import app.dtos.TripDTO;
 import io.javalin.http.Context;
 import jakarta.persistence.EntityManagerFactory;
 
 import java.util.List;
 
-public class TemplateController implements IController<TemplateDTO, Integer> {
+public class TripController implements IController<TripDTO, Integer> {
 
-    private final TemplateDAO dao;
+    private final TripDAO dao;
 
-    public TemplateController() {
+    public TripController() {
         EntityManagerFactory emf = HibernateConfig.getEntityManagerFactory();
-        this.dao = TemplateDAO.getInstance(emf);
+        this.dao = TripDAO.getInstance(emf);
     }
 
     @Override
@@ -23,30 +23,30 @@ public class TemplateController implements IController<TemplateDTO, Integer> {
         // What we are requesting
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid key").get();
         // The DTO
-        TemplateDTO templateDTO = dao.read(id);
+        TripDTO tripDTO = dao.read(id);
         // Response
         ctx.res().setStatus(200);
-        ctx.json(templateDTO, TemplateDTO.class);
+        ctx.json(tripDTO, TripDTO.class);
     }
 
     @Override
     public void readAll(Context ctx) {
         // List of DTOS
-        List<TemplateDTO> templateDTOS = dao.readAll();
+        List<TripDTO> tripDTOS = dao.readAll();
         // Response
         ctx.res().setStatus(200);
-        ctx.json(templateDTOS, TemplateDTO.class);
+        ctx.json(tripDTOS, TripDTO.class);
     }
 
     @Override
     public void create(Context ctx) {
         // Request
-        TemplateDTO jsonRequest = ctx.bodyAsClass(TemplateDTO.class);
+        TripDTO jsonRequest = ctx.bodyAsClass(TripDTO.class);
         // DTO
-        TemplateDTO templateDTO = dao.create(jsonRequest);
+        TripDTO tripDTO = dao.create(jsonRequest);
         // Response
         ctx.res().setStatus(201);
-        ctx.json(templateDTO, TemplateDTO.class);
+        ctx.json(tripDTO, TripDTO.class);
     }
 
     @Override
@@ -54,10 +54,10 @@ public class TemplateController implements IController<TemplateDTO, Integer> {
         // Request
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid id").get();
         // DTO
-        TemplateDTO templateDTO = dao.update(id, validateEntity(ctx));
+        TripDTO tripDTO = dao.update(id, validateEntity(ctx));
         // Response
         ctx.res().setStatus(200);
-        ctx.json(templateDTO, TemplateDTO.class);
+        ctx.json(tripDTO, TripDTO.class);
     }
 
     @Override
@@ -75,10 +75,10 @@ public class TemplateController implements IController<TemplateDTO, Integer> {
     }
 
     @Override
-    public TemplateDTO validateEntity(Context ctx) {
-        return ctx.bodyValidator(TemplateDTO.class)
-                .check(s -> s.getTemplateName() != null && !s.getTemplateName().isEmpty(), "Template name must be set")
-                .check(s -> s.getTemplateType() != null, "TemplateType type must be set")
+    public TripDTO validateEntity(Context ctx) {
+        return ctx.bodyValidator(TripDTO.class)
+                .check(s -> s.getTripName() != null && !s.getTripName().isEmpty(), "Trip name must be set")
+                .check(s -> s.getCategory() != null, "TemplateType type must be set")
                 .get();
     }
 }

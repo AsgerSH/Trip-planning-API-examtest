@@ -1,22 +1,20 @@
 package app.routes;
 
-import app.routes.impl.TemplateRoutes;
+import app.routes.impl.GuideRoutes;
+import app.routes.impl.TripRoutes;
 import io.javalin.apibuilder.EndpointGroup;
 
-import static io.javalin.apibuilder.ApiBuilder.get;
-import static io.javalin.apibuilder.ApiBuilder.path;
+import static io.javalin.apibuilder.ApiBuilder.*;
 
 public class Routes {
 
-    private final TemplateRoutes templateRoutes = new TemplateRoutes();
-//    private final ArtistRoutes artistRoutes = new ArtistRoutes();
-//    private final PlaylistRoutes playlistRoutes = new PlaylistRoutes();
+    private final TripRoutes tripRoutes = new TripRoutes();
+    private final GuideRoutes guideRoutes = new GuideRoutes();
 
     public EndpointGroup getRoutes() {
         return () -> {
-            path("/templates", templateRoutes.getRoutes());
-//            path("/artists", artistRoutes.getRoutes());
-//            path("/playlists", playlistRoutes.getRoutes());
+            path("/trips", tripRoutes.getRoutes());
+            path("/guides", guideRoutes.getRoutes());
         };
     }
 }

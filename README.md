@@ -1,6 +1,6 @@
 # API Template (Javalin + Hibernate)
 
-This is a template project for creating REST APIs with **Javalin** and **Hibernate**.
+This is a trip project for creating REST APIs with **Javalin** and **Hibernate**.
 
 ## How to use
 1. Add a new **Entity** in `app.entities`

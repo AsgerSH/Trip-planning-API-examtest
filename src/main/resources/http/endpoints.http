@@ -159,14 +159,14 @@ Content-Type: application/json
 ### SONGS
 ####################################################################
 
-### Get all templates (open)
-GET {{baseUrl}}/templates
+### Get all trips (open)
+GET {{baseUrl}}/trips
 
-### Get template by ID (open)
-GET {{baseUrl}}/templates/1
+### Get trip by ID (open)
+GET {{baseUrl}}/trips/1
 
-### Create template
-POST {{baseUrl}}/templates
+### Create trip
+POST {{baseUrl}}/trips
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
@@ -178,8 +178,8 @@ Content-Type: application/json
   "duration": "03:45"
 }
 
-### Update template (protected)
-PUT {{baseUrl}}/templates/1
+### Update trip (protected)
+PUT {{baseUrl}}/trips/1
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
@@ -191,8 +191,8 @@ Content-Type: application/json
   "duration": "04:15"
 }
 
-### Delete template (protected) — will fail if used by playlists unless associations are cleared
-DELETE {{baseUrl}}/templates/1
+### Delete trip (protected) — will fail if used by playlists unless associations are cleared
+DELETE {{baseUrl}}/trips/1
 Authorization: Bearer {{authToken}}
 
 ####################################################################
