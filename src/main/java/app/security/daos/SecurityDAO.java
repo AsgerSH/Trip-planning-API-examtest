@@ -68,13 +68,6 @@ public class SecurityDAO implements ISecurityDAO {
             userEntity.addRole(userRole);
             em.persist(userEntity);
 
-            //Adds the new user to user_profile DB
-            app.entities.UserProfile profile = app.entities.UserProfile.builder()
-                    .username(username)
-                    .account(userEntity)
-                    .build();
-            em.persist(profile);
-
             em.getTransaction().commit();
             return userEntity;
 

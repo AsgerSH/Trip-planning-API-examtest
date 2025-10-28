@@ -1,9 +1,9 @@
 package app.daos.impl;
 
-
 import app.daos.IDAO;
 import app.dtos.GuideDTO;
 import app.entities.Guide;
+import app.entities.Trip;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.TypedQuery;
@@ -14,10 +14,8 @@ import java.util.List;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class GuideDAO implements IDAO<GuideDTO, Integer> {
-
     private static GuideDAO instance;
     private static EntityManagerFactory emf;
-
 
     public static GuideDAO getInstance(EntityManagerFactory _emf) {
         if (instance == null) {
@@ -28,48 +26,51 @@ public class GuideDAO implements IDAO<GuideDTO, Integer> {
     }
 
     @Override
-    public GuideDTO read(Integer integer) {
+    public GuideDTO read(Integer id) {
         try (EntityManager em = emf.createEntityManager()) {
-            Guide guide = em.find(Guide.class, integer);
-            return new GuideDTO(guide);
+            Guide g = em.find(Guide.class, id);
+            return g == null ? null : new GuideDTO(g);
         }
     }
 
     @Override
     public List<GuideDTO> readAll() {
         try (EntityManager em = emf.createEntityManager()) {
-            TypedQuery<GuideDTO> query = em.createQuery("SELECT new app.dtos.GuideDTO(g) FROM Guide g", GuideDTO.class);
-            return query.getResultList();
+            TypedQuery<Guide> q = em.createQuery("SELECT g FROM Guide g", Guide.class);
+            List<Guide> guides = q.getResultList();
+            return GuideDTO.toDTOList(guides);
         }
     }
 
     @Override
-    public GuideDTO create(GuideDTO guideDTO) {
+    public GuideDTO create(GuideDTO dto) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-
-            Guide g = guideDTO.toEntity();
-            em.persist(g);
+            Guide entity = dto.toEntity();
+            em.persist(entity);
             em.getTransaction().commit();
-            return new GuideDTO(g);
+            return new GuideDTO(entity);
         }
     }
 
-
     @Override
-    public GuideDTO update(Integer integer, GuideDTO guideDTO) {
+    public GuideDTO update(Integer id, GuideDTO dto) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            Guide g = em.find(Guide.class, integer);
-            if (g == null) throw new IllegalArgumentException("Guide not found: " + integer);
+            Guide existing = em.find(Guide.class, id);
+            if (existing == null) {
+                em.getTransaction().rollback();
+                return null;
+            }
+            Guide updated = dto.toEntity();
+            existing.setName(updated.getName());
+            existing.setEmail(updated.getEmail());
+            existing.setPhone(updated.getPhone());
+            existing.setYearsOfExperience(updated.getYearsOfExperience());
 
-            g.setName(guideDTO.getTemplateName());
-            g.setEmail(guideDTO.getTemplateType());
-
-            Guide mergedGuide = em.merge(g);
+            em.merge(existing);
             em.getTransaction().commit();
-
-            return new GuideDTO(mergedGuide);
+            return new GuideDTO(existing);
         }
     }
 
@@ -77,18 +78,22 @@ public class GuideDAO implements IDAO<GuideDTO, Integer> {
     public void delete(Integer id) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-
+            Guide g = em.find(Guide.class, id);
+            if (g != null) {
+                for (Trip t : g.getTrips()) {
+                    t.getGuides().remove(g);
+                }
+                g.getTrips().clear();
+                em.remove(g);
+            }
             em.getTransaction().commit();
         }
     }
 
     @Override
-    public boolean validatePrimaryKey(Integer integer) {
-        try  (EntityManager em = emf.createEntityManager()) {
-            Guide g = em.find(Guide.class, integer);
-            return g != null;
+    public boolean validatePrimaryKey(Integer id) {
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.find(Guide.class, id) != null;
         }
     }
-
-
 }

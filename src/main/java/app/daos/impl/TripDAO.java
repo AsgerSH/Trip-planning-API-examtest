@@ -1,8 +1,8 @@
 package app.daos.impl;
 
-
 import app.daos.IDAO;
 import app.dtos.TripDTO;
+import app.entities.Guide;
 import app.entities.Trip;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -14,10 +14,8 @@ import java.util.List;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TripDAO implements IDAO<TripDTO, Integer> {
-
     private static TripDAO instance;
     private static EntityManagerFactory emf;
-
 
     public static TripDAO getInstance(EntityManagerFactory _emf) {
         if (instance == null) {
@@ -28,48 +26,55 @@ public class TripDAO implements IDAO<TripDTO, Integer> {
     }
 
     @Override
-    public TripDTO read(Integer integer) {
+    public TripDTO read(Integer id) {
         try (EntityManager em = emf.createEntityManager()) {
-            Trip trip = em.find(Trip.class, integer);
-            return new TripDTO(trip);
+            Trip t = em.find(Trip.class, id);
+            return t == null ? null : new TripDTO(t);
         }
     }
 
     @Override
     public List<TripDTO> readAll() {
         try (EntityManager em = emf.createEntityManager()) {
-            TypedQuery<TripDTO> query = em.createQuery("SELECT new app.dtos.TripDTO(t) FROM Trip t", TripDTO.class);
-            return query.getResultList();
+            TypedQuery<Trip> q = em.createQuery("SELECT t FROM Trip t", Trip.class);
+            List<Trip> trips = q.getResultList();
+            return TripDTO.toDTOList(trips);
         }
     }
 
     @Override
-    public TripDTO create(TripDTO tripDTO) {
+    public TripDTO create(TripDTO dto) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-
-            Trip t = tripDTO.toEntity();
-            em.persist(t);
+            Trip entity = dto.toEntity();
+            em.persist(entity);
             em.getTransaction().commit();
-            return new TripDTO(t);
+            return new TripDTO(entity);
         }
     }
 
-
     @Override
-    public TripDTO update(Integer integer, TripDTO tripDTO) {
+    public TripDTO update(Integer id, TripDTO dto) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            Trip t = em.find(Trip.class, integer);
-            if (t == null) throw new IllegalArgumentException("Trip not found: " + integer);
+            Trip existing = em.find(Trip.class, id);
+            if (existing == null) {
+                em.getTransaction().rollback();
+                return null;
+            }
 
-            t.setName(tripDTO.getTripName());
-            t.setCategory(tripDTO.getCategory());
+            Trip updated = dto.toEntity();
+            existing.setName(updated.getName());
+            existing.setStartTime(updated.getStartTime());
+            existing.setEndTime(updated.getEndTime());
+            existing.setLatitude(updated.getLatitude());
+            existing.setLongitude(updated.getLongitude());
+            existing.setPrice(updated.getPrice());
+            existing.setCategory(updated.getCategory());
 
-            Trip mergedTrip = em.merge(t);
+            em.merge(existing);
             em.getTransaction().commit();
-
-            return new TripDTO(mergedTrip);
+            return new TripDTO(existing);
         }
     }
 
@@ -77,18 +82,23 @@ public class TripDAO implements IDAO<TripDTO, Integer> {
     public void delete(Integer id) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-
+            Trip t = em.find(Trip.class, id);
+            if (t != null) {
+                // Unlink M:N for at undgå constraint-fejl
+                for (Guide g : t.getGuides()) {
+                    g.getTrips().remove(t);
+                }
+                t.getGuides().clear();
+                em.remove(t);
+            }
             em.getTransaction().commit();
         }
     }
 
     @Override
-    public boolean validatePrimaryKey(Integer integer) {
-        try  (EntityManager em = emf.createEntityManager()) {
-            Trip t = em.find(Trip.class, integer);
-            return t != null;
+    public boolean validatePrimaryKey(Integer id) {
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.find(Trip.class, id) != null;
         }
     }
-
-
 }

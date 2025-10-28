@@ -2,6 +2,7 @@ package app;
 
 import app.config.ApplicationConfig;
 import app.config.HibernateConfig;
+import app.utils.Populator;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
@@ -9,7 +10,8 @@ import jakarta.persistence.EntityManagerFactory;
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-
+        EntityManagerFactory emf = HibernateConfig.getEntityManagerFactory();
+        Populator.seed(emf);
         ApplicationConfig.startServer(7070);
 
     }
