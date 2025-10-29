@@ -12,19 +12,21 @@ public class TripRoutes {
 
     public EndpointGroup getRoutes(){
         return () -> {
-            // Post
-            post("/", tripController::create, Role.ANYONE);
+            // Create
+            post("/", tripController::create, Role.ADMIN);
 
-            // Get
+            // Read
             get("/", tripController::readAll, Role.ANYONE);
             get("/{id}", tripController::read, Role.ANYONE);
 
-            // Put
-            put("/{id}", tripController::update, Role.ANYONE);
+            // Update
+            put("/{id}", tripController::update, Role.ADMIN);
 
             // Delete
-            delete("/{id}", tripController::delete, Role.ANYONE);
+            delete("/{id}", tripController::delete, Role.ADMIN);
 
+            // Link existing guide to trip
+            put("/{tripId}/guides/{guideId}", tripController::linkGuide, Role.ADMIN);
         };
     }
 }

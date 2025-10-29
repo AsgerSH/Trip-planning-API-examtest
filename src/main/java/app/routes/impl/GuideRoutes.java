@@ -16,15 +16,14 @@ public class GuideRoutes {
             post("/", guideController::create, Role.ADMIN);
 
             // Get
-            get("/", guideController::readAll);
-            get("/{id}", guideController::read);
+            get("/", guideController::readAll, Role.ANYONE);
+            get("/{id}", guideController::read, Role.ANYONE);
 
             // Put
             put("/{id}", guideController::update, Role.ADMIN);
 
             // Delete
             delete("/{id}", guideController::delete, Role.ADMIN);
-
         };
     }
 }

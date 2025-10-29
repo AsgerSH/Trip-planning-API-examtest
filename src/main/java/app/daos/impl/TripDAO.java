@@ -95,6 +95,27 @@ public class TripDAO implements IDAO<TripDTO, Integer> {
         }
     }
 
+    public void linkGuideToTrip(Integer tripId, Integer guideId) {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+
+            Trip t = em.find(Trip.class, tripId);
+            Guide g = em.find(Guide.class, guideId);
+            if (t == null || g == null) {
+                em.getTransaction().rollback();
+                return;
+            }
+
+            // keep both sides in sync
+            t.getGuides().add(g);
+            g.getTrips().add(t);
+
+            em.merge(t);
+            em.getTransaction().commit();
+        }
+    }
+
+
     @Override
     public boolean validatePrimaryKey(Integer id) {
         try (EntityManager em = emf.createEntityManager()) {
