@@ -14,7 +14,7 @@ public class Main {
         EntityManagerFactory emf = HibernateConfig.getEntityManagerFactory();
         Populator.seed(emf);
         SecuritySeeder.seedDefaults(emf);
-        ApplicationConfig.startServer(7070);
+        ApplicationConfig.startServer(7071);
 
     }
 }
