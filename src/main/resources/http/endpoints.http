@@ -152,7 +152,7 @@ Content-Type: application/json
 DELETE {{baseUrl}}/trips/1
 Authorization: Bearer {{authToken}}
 
-### Link an existing guide to a trip (ADMIN)
+### Link an existing guide to a trip (ADMIN).
 # Replace IDs as needed
 PUT {{baseUrl}}/trips/1/guides/1
 Authorization: Bearer {{authToken}}
