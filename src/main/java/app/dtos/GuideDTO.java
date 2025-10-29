@@ -16,24 +16,29 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GuideDTO {
 
-    private Integer templateId;
-    private String templateName;
-    private String templateType;
+    private Integer id;
+    private String  name;
+    private String  email;
+    private Integer phone;
+    private Integer yearsOfExperience;
 
 
-    public GuideDTO(Guide guide) {
-        this.templateId = guide.getId();
-        this.templateName = guide.getName();
-        this.templateType = guide.getEmail();
+    public GuideDTO(Guide e) {
+        this.id = e.getId();
+        this.name = e.getName();
+        this.email = e.getEmail();
+        this.phone = e.getPhone();
+        this.yearsOfExperience = e.getYearsOfExperience();
     }
 
     public Guide toEntity() {
-        Guide guide = new Guide();
-        guide.setId(this.templateId);
-        guide.setName(this.templateName);
-        guide.setEmail(this.templateType);
-
-        return guide;
+        Guide g = new Guide();
+        g.setId(this.id);
+        g.setName(this.name);
+        g.setEmail(this.email);
+        g.setPhone(this.phone);
+        g.setYearsOfExperience(this.yearsOfExperience);
+        return g;
     }
 
     public static List<GuideDTO> toDTOList(List<Guide> guides) {

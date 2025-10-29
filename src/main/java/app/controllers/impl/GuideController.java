@@ -75,8 +75,13 @@ public class GuideController implements IController<GuideDTO, Integer> {
     @Override
     public GuideDTO validateEntity(Context ctx) {
         return ctx.bodyValidator(GuideDTO.class)
-                .check(g -> g.getTemplateName() != null && !g.getTemplateName().isEmpty(), "Guide name must be set")
-                .check(g -> g.getTemplateType() != null, "GuideType type must be set")
+                .check(g -> g.getName() != null && !g.getName().isBlank(), "Guide name must be set")
+                .check(g -> g.getEmail() != null && !g.getEmail().isBlank(), "Email must be set")
+                .check(g -> g.getEmail().contains("@"), "Email must be valid")
+                .check(g -> g.getPhone() != null && g.getPhone() > 0, "Phone must be > 0")
+                .check(g -> g.getYearsOfExperience() != null && g.getYearsOfExperience() >= 0, "Years of experience must be >= 0")
                 .get();
     }
+
+
 }

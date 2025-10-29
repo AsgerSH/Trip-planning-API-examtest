@@ -1,241 +1,148 @@
 @baseUrl = {{baseUrl}}
 @authToken = {{authToken}}
-# Manual override (optional): uncomment and paste a JWT if you want to force a specific token
-# @authToken = eyJhbGciOiJIUzI1NiJ9...
+# Optional: paste a token manually
+# @authToken = eyJhbGciOi...
+
+####################################################################
+### ROUTE OVERVIEW (open)
+####################################################################
+GET {{baseUrl}}/routes
 
 ####################################################################
 ### SECURITY
 ####################################################################
 
-### Health check (open)
-GET {{baseUrl}}/auth/healthcheck
-
-### Test (open)
-GET {{baseUrl}}/auth/test
-
-### Register (returns token). If user exists, skip.
-# @name register
-POST {{baseUrl}}/auth/register
-Content-Type: application/json
-
-{
-  "username": "testuser",
-  "password": "testpass"
-}
-
-> {%
-  try {
-    const data = JSON.parse(response.body);
-    if (data.token) {
-      client.global.set("authToken", data.token);
-      client.log("Saved authToken from REGISTER: " + data.token);
-    } else {
-      client.log("No token field in register response");
-    }
-  } catch (e) {
-    client.log("Register parse error: " + e);
-  }
-%}
-
-### Login (returns token) — run this to refresh token
+### Login (returns JWT) — users: admin/test123 or user/test123
 # @name login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "testuser",
-  "password": "testpass"
+  "username": "admin",
+  "password": "test123"
 }
 
 > {%
-  try {
-    const data = JSON.parse(response.body);
-    if (data.token) {
-      client.global.set("authToken", data.token);
-      client.log("Saved authToken from LOGIN: " + data.token);
-    } else {
-      client.log("No token field in login response");
+    try {
+        const data = JSON.parse(response.body);
+        const token = data.token || data.jwt || data.access_token;
+        if (token) {
+            client.global.set("authToken", token);
+            client.log("Saved authToken: " + token);
+        } else {
+            client.log("No token field found in login response");
+        }
+    } catch (e) {
+        client.log("Login parse error: " + e);
     }
-  } catch (e) {
-    client.log("Login parse error: " + e);
-  }
 %}
 
-### Add ADMIN role to current user (requires USER)
-# After this, run LOGIN again and add the new token to
-#    "baseUrl": "http://localhost:7076/api",
-#    "authToken":
-
-POST {{baseUrl}}/auth/user/addrole
-Authorization: Bearer {{authToken}}
-Content-Type: application/json
-
-{
-  "role": "ADMIN"
-}
-
-### Login again to get a token that includes ADMIN
-# @name loginAdmin
+### Login as normal USER (no ADMIN)
+# @name loginUser
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "testuser",
-  "password": "testpass"
+  "username": "user",
+  "password": "test123"
 }
 
 > {%
-  try {
-    const data = JSON.parse(response.body);
-    if (data.token) {
-      client.global.set("authToken", data.token);
-      client.log("Saved ADMIN authToken from LOGIN: " + data.token);
-    } else {
-      client.log("No token field in login response");
-    }
-  } catch (e) {
-    client.log("Login parse error: " + e);
-  }
+    try {
+        const data = JSON.parse(response.body);
+        const token = data.token || data.jwt || data.access_token;
+        if (token) {
+            client.global.set("authToken", token);
+            client.log("Saved USER authToken: " + token);
+        }
+    } catch (e) {}
 %}
 
-### USER protected demo (needs USER)
-GET {{baseUrl}}/protected/user_demo
-Authorization: Bearer {{authToken}}
-
-### ADMIN protected demo (needs ADMIN)
-GET {{baseUrl}}/protected/admin_demo
-Authorization: Bearer {{authToken}}
-
 ####################################################################
-### ARTISTS + ALBUMS
+### GUIDES
 ####################################################################
 
-### Create artist (ADMIN)
-POST {{baseUrl}}/artists
+### Get all guides (open)
+GET {{baseUrl}}/guides
+
+### Get guide by ID (open)
+GET {{baseUrl}}/guides/1
+
+### Create guide (ADMIN)
+POST {{baseUrl}}/guides
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-  "artistName": "Demo Artist",
-  "type": "Solo"
+  "name": "Alice Example",
+  "email": "alice@example.com",
+  "phone": 12345678,
+  "yearsOfExperience": 5
 }
 
-### Get all artists (open)
-GET {{baseUrl}}/artists
-
-### Get artist by ID (open)
-GET {{baseUrl}}/artists/1
-
-### Update artist (ADMIN)
-PUT {{baseUrl}}/artists/1
+### Update guide (ADMIN)
+PUT {{baseUrl}}/guides/1
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-  "artistName": "Updated Demo Artist",
-  "type": "Band"
+  "name": "Alice Updated",
+  "email": "alice.updated@example.com",
+  "phone": 87654321,
+  "yearsOfExperience": 6
 }
 
-### Delete artist (ADMIN)
-DELETE {{baseUrl}}/artists/1
+### Delete guide (ADMIN)
+DELETE {{baseUrl}}/guides/1
 Authorization: Bearer {{authToken}}
-
-### Get albums for artist (open)
-GET {{baseUrl}}/artists/1/albums
-
-### Create album for artist (ADMIN) — nested route
-# Replace {artistId} with the actual artist id returned from create artist
-POST {{baseUrl}}/artists/1/albums
-Authorization: Bearer {{authToken}}
-Content-Type: application/json
-
-{
-  "albumName": "Demo Album",
-  "releaseDate": "2025-10-23",
-  "totalDuration": "00:00:00"
-}
 
 ####################################################################
-### SONGS
+### TRIPS
 ####################################################################
 
 ### Get all trips (open)
 GET {{baseUrl}}/trips
 
-### Get trip by ID (open)
+### Filter trips by category (open)
+GET {{baseUrl}}/trips?category=beach
+
+### Get trip by ID incl. packing items (open)
 GET {{baseUrl}}/trips/1
 
-### Create trip
+### Packing items (open)
+GET {{baseUrl}}/trips/1/packing
+
+### Packing total weight (open)
+GET {{baseUrl}}/trips/1/packing/weight
+
+### Total price per guide (open)
+GET {{baseUrl}}/trips/guides/totalprice
+
+### Create trip (ADMIN) — minimal fields to pass validation
 POST {{baseUrl}}/trips
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-  "songName": "Hello World",
-  "albumName": "Demo Album",
-  "mainArtistName": "Demo Artist",
-  "genre": "POP",
-  "duration": "03:45"
+  "tripName": "Secured Beach Escape",
+  "category": "beach"
 }
 
-### Update trip (protected)
+### Update trip (ADMIN)
 PUT {{baseUrl}}/trips/1
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-  "songName": "Hello Universe",
-  "albumName": "Demo Album 2",
-  "mainArtistName": "Demo Artist",
-  "genre": "ROCK",
-  "duration": "04:15"
+  "tripName": "Updated Beach Escape",
+  "category": "beach"
 }
 
-### Delete trip (protected) — will fail if used by playlists unless associations are cleared
+### Delete trip (ADMIN)
 DELETE {{baseUrl}}/trips/1
 Authorization: Bearer {{authToken}}
 
-####################################################################
-### PLAYLISTS
-####################################################################
-
-### Get all playlists (open)
-GET {{baseUrl}}/playlists
-
-### Get playlist by ID (open)
-GET {{baseUrl}}/playlists/1
-
-### Get playlists by username (open) skriv jonas eller asger
-GET {{baseUrl}}/playlists/user/jonas
-
-### Create playlist (protected)
-POST {{baseUrl}}/playlists
+### Link an existing guide to a trip (ADMIN)
+# Replace IDs as needed
+PUT {{baseUrl}}/trips/1/guides/1
 Authorization: Bearer {{authToken}}
-Content-Type: application/json
-
-{
-  "playListName": "My Vibes",
-  "ownerUsername": "testuser",
-  "songIds": [1, 2, 3]
-}
-
-### Update playlist (protected)
-PUT {{baseUrl}}/playlists/1
-Authorization: Bearer {{authToken}}
-Content-Type: application/json
-
-{
-  "playListName": "Updated Vibes",
-  "ownerUsername": "testuser",
-  "songIds": [2, 4]
-}
-
-### Delete playlist (protected)
-DELETE {{baseUrl}}/playlists/4
-Authorization: Bearer {{authToken}}
-
-####################################################################
-### UTILITIES
-####################################################################
-
-

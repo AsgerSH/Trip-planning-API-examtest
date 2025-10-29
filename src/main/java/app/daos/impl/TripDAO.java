@@ -10,7 +10,10 @@ import jakarta.persistence.TypedQuery;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TripDAO implements IDAO<TripDTO, Integer> {
@@ -122,6 +125,27 @@ public class TripDAO implements IDAO<TripDTO, Integer> {
             return TripDTO.toDTOList(q.getResultList());
         }
     }
+
+    public List<Map<String, Object>> totalPricePerGuide() {
+        try (var em = emf.createEntityManager()) {
+            var q = em.createQuery(
+                    "SELECT g.id, COALESCE(SUM(t.price), 0) " +
+                            "FROM Guide g LEFT JOIN g.trips t " +
+                            "GROUP BY g.id ORDER BY g.id",
+                    Object[].class
+            );
+            List<Object[]> rows = q.getResultList();
+            List<Map<String, Object>> out = new ArrayList<>(rows.size());
+            for (Object[] r : rows) {
+                Map<String, Object> m = new HashMap<>();
+                m.put("guideId", r[0]);
+                m.put("totalPrice", r[1]);
+                out.add(m);
+            }
+            return out;
+        }
+    }
+
 
 
     @Override

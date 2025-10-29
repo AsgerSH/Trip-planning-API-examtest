@@ -19,6 +19,12 @@ public class TripRoutes {
             get("/", tripController::readAll, Role.ANYONE);
             get("/{id}", tripController::read, Role.ANYONE);
 
+            get("/guides/totalprice", tripController::totalPricePerGuide, Role.ANYONE);
+
+            get("/{id}/packing", tripController::packing, Role.ANYONE);
+            get("/{id}/packing/weight", tripController::packingWeight, Role.ANYONE);
+
+
             // Update
             put("/{id}", tripController::update, Role.ADMIN);
 

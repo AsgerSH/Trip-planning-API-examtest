@@ -32,7 +32,8 @@ public class TripController implements IController<TripDTO, Integer> {
 
     @Override
     public void read(Context ctx) {
-        int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid key").get();
+        int id = ctx.pathParamAsClass("id", Integer.class)
+                .get();
 
         TripDTO tripDTO = dao.read(id);
         if (tripDTO == null) {
@@ -119,6 +120,81 @@ public class TripController implements IController<TripDTO, Integer> {
         ctx.res().setStatus(204);
     }
 
+    // GET /trips/guides/totalprice
+    public void totalPricePerGuide(Context ctx) {
+        var data = dao.totalPricePerGuide();
+        ctx.res().setStatus(200);
+        ctx.json(data);
+    }
+
+    // GET /trips/{id}/packing  -> returns the list of items from the external API
+    public void packing(Context ctx) {
+        int id = ctx.pathParamAsClass("id", Integer.class)
+                .check(this::validatePrimaryKey, "Not a valid key")
+                .get();
+
+        TripDTO dto = dao.read(id);
+        if (dto == null) {
+            ctx.status(404);
+            return;
+        }
+
+        String category = safeString(getCategory(dto));
+        if (category.isEmpty()) {
+            ctx.res().setStatus(200);
+            ctx.json(java.util.List.of());
+            return;
+        }
+
+        var items = fetchPackingItems(category);
+        ctx.res().setStatus(200);
+        ctx.json(items);  // forwards fields: name, weightInGrams, quantity, description, category, buyingOptions[]
+    }
+
+
+    // GET /trips/{id}/packing/weight
+    public void packingWeight(Context ctx) {
+        int id = ctx.pathParamAsClass("id", Integer.class)
+                .check(this::validatePrimaryKey, "Not a valid key")
+                .get();
+
+        TripDTO dto = dao.read(id);
+        if (dto == null) {
+            ctx.status(404);
+            return;
+        }
+
+        String category = safeString(getCategory(dto));
+        if (category.isEmpty()) {
+            // No category -> weight 0 (simple MVP behavior)
+            ctx.res().setStatus(200);
+            ctx.json(Map.of("tripId", id, "totalWeightInGrams", 0L));
+            return;
+        }
+
+        List<Map<String, Object>> items = fetchPackingItems(category);
+
+        long total = 0L;
+        for (Map<String, Object> it : items) {
+            Number w = asNumber(it.get("weightInGrams")); // may be null/missing
+            Number q = asNumber(it.get("quantity"));      // may be null/missing
+            long weight = (w == null ? 0L : w.longValue());
+            long qty    = (q == null ? 1L : q.longValue());
+            total += weight * qty;
+        }
+
+        ctx.res().setStatus(200);
+        ctx.json(Map.of("tripId", id, "totalWeightInGrams", total));
+    }
+
+    // helper: safely coerce to Number
+    private static Number asNumber(Object o) {
+        if (o instanceof Number) return (Number) o;
+        if (o == null) return null;
+        try { return Long.parseLong(String.valueOf(o)); } catch (Exception e) { return null; }
+    }
+
+
     // ====== Packing API (inline) ======
     private static final String PACKING_BASE = "https://packingapi.cphbusinessapps.dk/packinglist/";
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
@@ -143,7 +219,6 @@ public class TripController implements IController<TripDTO, Integer> {
             items.forEach(n -> out.add(OM.convertValue(n, Map.class)));
             return out;
         } catch (Exception e) {
-            // On failure/timeout just return empty array; controller still returns 200 with packingItems: []
             return List.of();
         }
     }
