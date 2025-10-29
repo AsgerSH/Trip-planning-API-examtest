@@ -125,7 +125,12 @@ Content-Type: application/json
 
 {
   "tripName": "Secured Beach Escape",
-  "category": "beach"
+  "category": "beach",
+  "latitude": 55.6761,
+  "longitude": 12.5683,
+  "startTime": "2025-11-01T09:00:00+01:00",
+  "endTime": "2025-11-05T18:00:00+01:00",
+  "price": 999.0
 }
 
 ### Update trip (ADMIN)
@@ -135,7 +140,12 @@ Content-Type: application/json
 
 {
   "tripName": "Updated Beach Escape",
-  "category": "beach"
+  "category": "beach",
+  "latitude": 55.6761,
+  "longitude": 12.5683,
+  "startTime": "2025-11-01T09:00:00+01:00",
+  "endTime": "2025-11-05T18:00:00+01:00",
+  "price": 999.0
 }
 
 ### Delete trip (ADMIN)
