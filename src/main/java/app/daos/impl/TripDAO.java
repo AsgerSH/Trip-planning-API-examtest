@@ -115,6 +115,14 @@ public class TripDAO implements IDAO<TripDTO, Integer> {
         }
     }
 
+    public List<TripDTO> readAllByCategory(String category) {
+        try (var em = emf.createEntityManager()) {
+            var q = em.createQuery("SELECT t FROM Trip t WHERE LOWER(t.category) = :c", app.entities.Trip.class);
+            q.setParameter("c", category.toLowerCase());
+            return TripDTO.toDTOList(q.getResultList());
+        }
+    }
+
 
     @Override
     public boolean validatePrimaryKey(Integer id) {

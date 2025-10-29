@@ -54,24 +54,16 @@ public class TripController implements IController<TripDTO, Integer> {
 
     @Override
     public void readAll(Context ctx) {
-        // Optional: support ?category=... (keeps DAO unchanged)
-        String categoryFilter = ctx.queryParam("category");
-        var all = dao.readAll();
+        String category = ctx.queryParam("category");
 
-        if (categoryFilter == null || categoryFilter.isBlank()) {
+        if (category == null || category.isBlank()) {
+            var all = dao.readAll();
             ctx.res().setStatus(200);
             ctx.json(all, TripDTO.class);
             return;
         }
 
-        String wanted = categoryFilter.trim().toLowerCase();
-        var filtered = all.stream()
-                .filter(t -> {
-                    String c = safeString(getCategory(t));
-                    return !c.isEmpty() && c.equals(wanted);
-                })
-                .toList();
-
+        var filtered = dao.readAllByCategory(category.trim());
         ctx.res().setStatus(200);
         ctx.json(filtered, TripDTO.class);
     }
